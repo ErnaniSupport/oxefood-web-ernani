@@ -25,9 +25,7 @@ export default function EmpresaPage() {
         fone: "",
         foneAlternativo: ""
     });
-
  
-
     useEffect(() => {
         carregar();
     }, []);

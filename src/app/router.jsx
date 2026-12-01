@@ -1,5 +1,10 @@
 
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import AuthenticationForm from "../features/authentication/page/AuthenticationForm";
+import ProtectedRoute from "../shared/util/ProtectedRoute";
+
+import HomePage from "../features/home/page/Home";
+
 import CategoriaProdutoForm from "../features/categoriaproduto/page/CategoriaProdutoForm";
 import CategoriaProdutoPage from "../features/categoriaproduto/page/CategoriaProdutoPage";
 
@@ -12,24 +17,73 @@ import EmpresaPage from "../features/empresa/page/EmpresaPage";
 import ProdutoForm from "../features/produto/page/ProdutoForm";
 import ProdutoPage from "../features/produto/page/ProdutoPage";
 
-import HomePage from "../features/home/page/Home";
-
 export default function Router() {
     return (
         <BrowserRouter>
             <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/cliente" element={<ClientePage />} />
-                <Route path="/cliente-form/:idCliente?" element={<ClienteForm />} />
+                <Route path="/" element={<AuthenticationForm />} />
+                
+                <Route path="/home" element={
+                    <ProtectedRoute>
+                        <HomePage />
+                    </ProtectedRoute>
+                }
+                />
 
-                <Route path="/empresa" element={<EmpresaPage />} />
-                <Route path="/empresa-form/:idEmpresa?" element={<EmpresaForm />} />
+                <Route path="/cliente" element={
+                    <ProtectedRoute>
+                        <ClientePage />
+                    </ProtectedRoute>
+                }
+                />
 
-                <Route path="/categoriaproduto" element={<CategoriaProdutoPage />} />
-                <Route path="/categoriaproduto-form/:idCategoria?" element={<CategoriaProdutoForm />} />
+                <Route path="/cliente-form/:idCliente?" element={
+                    <ProtectedRoute>
+                        <ClienteForm />
+                    </ProtectedRoute>
+                }
+                />
 
-                <Route path="/produto" element={<ProdutoPage />} />
-                <Route path="/produto-form/:idProduto?" element={<ProdutoForm />} />
+                <Route path="/empresa" element={
+                    <ProtectedRoute>
+                        <EmpresaPage />
+                    </ProtectedRoute>
+                }
+                />
+                <Route path="/empresa-form/:idEmpresa?" element={
+                    <ProtectedRoute>
+                        <EmpresaForm />
+                    </ProtectedRoute>
+                }
+                />
+
+                <Route path="/categoriaproduto" element={
+                    <ProtectedRoute>
+                        <CategoriaProdutoPage />
+                    </ProtectedRoute>
+                }
+                />
+
+                <Route path="/categoriaproduto-form/:idCategoria?" element={
+                    <ProtectedRoute>
+                        <CategoriaProdutoForm />
+                    </ProtectedRoute>
+                }
+                />
+
+                <Route path="/produto" element={
+                    <ProtectedRoute>
+                        <ProdutoPage />
+                    </ProtectedRoute>
+                }
+                />
+
+                <Route path="/produto-form/:idProduto?" element={
+                    <ProtectedRoute>
+                        <ProdutoForm />
+                    </ProtectedRoute>
+                }
+                />
             </Routes>
         </BrowserRouter>
     );

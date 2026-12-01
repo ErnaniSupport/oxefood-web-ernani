@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import FilterButton from "../../../shared/components/FilterButton";
 import Breadcrumbs from "../../../shared/components/Breadcrumbs";
 import CrudActions from "../../../shared/components/CrudActions";
 import Footer from "../../../shared/components/Footer";
 import Menu from "../../../shared/components/Menu";
 import NewButton from "../../../shared/components/NewButton";
 import { buscarPorId, listar, remover } from "../../../shared/services/crudService";
-import { MAPPING_CONTROLLER_PRODUTO } from "../../produto/service/produtoService";
+import { filtrar, MAPPING_CONTROLLER_PRODUTO } from "../../produto/service/produtoService";
+import { MAPPING_CONTROLLER_CATEGORIA_PRODUTO } from "../../categoriaproduto/service/categoriaProdutoService";
 
 export default function ProdutoPage() {
 
@@ -24,6 +26,13 @@ export default function ProdutoPage() {
         tempoEntregaMaximo: ""
     });
 
+    const [menuFiltro, setMenuFiltro] = useState();
+    const [codigo, setCodigo] = useState();
+    const [titulo, setTitulo] = useState();
+    const [idCategoria, setIdCategoria] = useState();
+    const [listaCategoriaProduto, setListaCategoriaProduto] = useState([]);
+
+
     useEffect(() => {
 
         carregar();
@@ -34,7 +43,13 @@ export default function ProdutoPage() {
 
         const data = await listar(MAPPING_CONTROLLER_PRODUTO);
         setLista(data);
+
+        const listaCategoriaProduto = await listar(MAPPING_CONTROLLER_CATEGORIA_PRODUTO);
+        setListaCategoriaProduto(listaCategoriaProduto);
+
     }
+
+
 
     function editar(id) {
 
@@ -63,7 +78,7 @@ export default function ProdutoPage() {
     async function detalhar(id) {
 
         try {
-        
+
             const data = await buscarPorId(
                 MAPPING_CONTROLLER_PRODUTO,
                 id
@@ -90,6 +105,53 @@ export default function ProdutoPage() {
 
     }
 
+    function handleMenuFiltro() {
+
+        if (menuFiltro === true) {
+            setMenuFiltro(false);
+        } else {
+            setMenuFiltro(true);
+        }
+    }
+
+    function handleChangeCodigo(value) {
+
+        filtrarProdutos(value, titulo, idCategoria);
+    }
+
+    function handleChangeTitulo(value) {
+
+        filtrarProdutos(codigo, value, idCategoria);
+    }
+
+    function handleChangeCategoriaProduto(value) {
+
+        filtrarProdutos(codigo, titulo, value);
+    }
+
+    async function filtrarProdutos(codigoParam, tituloParam, idCategoriaParam) {
+
+        let formData = new FormData();
+
+        if (codigoParam !== undefined) {
+            setCodigo(codigoParam)
+            formData.append('codigo', codigoParam);
+        }
+
+        if (tituloParam !== undefined) {
+            setTitulo(tituloParam)
+            formData.append('titulo', tituloParam);
+        }
+
+        if (idCategoriaParam !== undefined) {
+            setIdCategoria(idCategoriaParam)
+            formData.append('idCategoria', idCategoriaParam);
+        }
+
+        const data = await filtrar(formData);
+        setLista(data);
+    }
+
     return (
 
         <div>
@@ -105,22 +167,84 @@ export default function ProdutoPage() {
 
                 <div className="overflow-x-auto shadow-sm">
 
-                    <div className="flex items-center justify-between mb-6" style={{marginTop: '20px', marginLeft: '10px', marginRight: '10px'}}>
+                    <div className="flex items-center justify-between mb-6" style={{ marginTop: '20px', marginLeft: '10px', marginRight: '10px' }}>
 
                         <h1 className="text-3xl font-bold text-gray-800">
                             Produtos
                         </h1>
 
-                        <NewButton destino="/produto-form" />
+                        <div className="flex items-center gap-2">
+                            <FilterButton onClick={() => handleMenuFiltro()} />
+                            <NewButton destino="/produto-form" />
+                        </div>
 
                     </div>
 
+                    {menuFiltro ?
+
+                        <div className="overflow-x-auto" style={{ padding: '30px' }}>
+
+                            <div className="flex w-full" >
+                                <div className="card rounded-box grid grow p-8" style={{ padding: '10px' }}>
+
+                                    <fieldset className="fieldset w-full">
+                                        <label className="fieldset-legend" htmlFor="titulo">Título</label>
+                                        <input
+                                            type="text"
+                                            id="titulo"
+                                            className="input input-bordered w-full"
+                                            value={titulo}
+                                            onChange={e => handleChangeTitulo(e.target.value)}
+                                        />
+                                    </fieldset>
+                                </div>
+
+                                <div className="card rounded-box grid grow p-8" style={{ padding: '10px' }}>
+
+                                    <fieldset className="fieldset w-full">
+                                        <label className="fieldset-legend" htmlFor="codigo">Código do Produto</label>
+                                        <input
+                                            type="text"
+                                            id="codigo"
+                                            className="input input-bordered w-full"
+                                            value={codigo}
+                                            onChange={e => handleChangeCodigo(e.target.value)}
+                                        />
+                                    </fieldset>
+                                </div>
+                            </div>
+                            <div className="card rounded-box grid grow p-8" style={{ padding: '10px' }}>
+
+                                <fieldset className="fieldset">
+                                    <legend className="fieldset-legend">Categoria</legend>
+                                    <select
+                                        className="select  w-full"
+                                        value={idCategoria}
+                                        onChange={(e) =>
+                                            handleChangeCategoriaProduto(e.target.value)
+                                        }
+                                    >
+                                        <option value="">Selecione ...</option>
+                                        {listaCategoriaProduto.map((categoria, index) => (
+                                            <option key={index} value={categoria.id}>
+                                                {categoria.descricao}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </fieldset>
+                            </div>
+                        </div>
+
+                    : ""}
+
+
                     <div className="divider divider-info" />
 
-                    <div className="overflow-x-auto" style={{marginTop: '30px'}}>
+                    <div className="overflow-x-auto" style={{ marginTop: '30px' }}>
                         <table className="table table-zebra">
                             <thead>
-                                <tr style={{textAlign: 'center'}}>
+                                <tr style={{ textAlign: 'center' }}>
+                                    <th>Produto</th>
                                     <th>Categoria</th>
                                     <th>Código</th>
                                     <th>Título</th>
@@ -133,12 +257,19 @@ export default function ProdutoPage() {
                                 {lista.map(produto => (
 
                                     <tr key={produto.id}>
-                                        <td style={{textAlign: 'center'}}>{produto.categoria.descricao}</td>
-                                        <td style={{textAlign: 'center'}}>{produto.codigo}</td>
-                                        <td style={{width: '50%'}}>{produto.titulo}</td>
-                                        <td style={{textAlign: 'center'}}>{produto.valorUnitario}</td>
-                                        <td style={{textAlign: 'center'}}>
-                                            
+                                        <td style={{textAlign: 'center'}}> 
+                                            <img
+                                                src={`/public/imagens_cadastradas/${produto.imagem}`}
+                                                alt="Imagem do produto"
+                                                className="w-40 h-40 object-contain border border-gray-300 rounded-lg p-2"
+                                            />
+                                        </td>
+                                        <td style={{ textAlign: 'center' }}>{produto.categoria.descricao}</td>
+                                        <td style={{ textAlign: 'center' }}>{produto.codigo}</td>
+                                        <td style={{ width: '50%' }}>{produto.titulo}</td>
+                                        <td style={{ textAlign: 'center' }}>{produto.valorUnitario}</td>
+                                        <td style={{ textAlign: 'center' }}>
+
                                             <CrudActions
                                                 onDetail={() => detalhar(produto.id)}
                                                 onEdit={() => editar(produto.id)}
@@ -157,13 +288,13 @@ export default function ProdutoPage() {
 
             <dialog id="modal-detalhar" className="modal">
                 <div className="modal-box">
-                    
+
                     <h3 className="font-bold text-lg">Dados do Cliente</h3>
                     <div className="divider" />
-                    <p className="py-4"> 
+                    <p className="py-4">
                         <strong>Categoria:</strong> {produto.categoria.descricao}
                     </p>
-                    <p className="py-4"> 
+                    <p className="py-4">
                         <strong>Código:</strong> {produto.codigo}
                     </p>
                     <p className="py-4">

@@ -1,3 +1,5 @@
+import { logout } from '../../features/authentication/service/authenticationService';
+
 export default function Menu() {
 
     return (
@@ -25,13 +27,13 @@ export default function Menu() {
                 </div>
 
                 <button popoverTarget="menu-empresas"> <strong>Empresa</strong> </button>
-                <div id="menu-empresas" popover="auto"> 
-                    <ul className="menu"> 
-                    <li><a href="/empresa">Listar</a></li> 
-                    <li><a href="/empresa-form">Cadastrar</a></li> 
-                    </ul> 
+                <div id="menu-empresas" popover="auto">
+                    <ul className="menu">
+                        <li><a href="/empresa">Listar</a></li>
+                        <li><a href="/empresa-form">Cadastrar</a></li>
+                    </ul>
                 </div>
-                
+
                 <button popoverTarget="menu-produtos"> <strong> Produto </strong> </button>
                 <div id="menu-produtos" popover="auto">
                     <ul className="menu">
@@ -47,6 +49,14 @@ export default function Menu() {
                         <li><a href="/categoriaproduto-form">Cadastrar</a></li>
                     </ul>
                 </div>
+
+                  <button className="btn btn-ghost">
+                    <a href="/" onClick={logout}> <strong>
+                            Logout    
+                    </strong>
+                      
+                    </a>
+                </button>
 
             </div>
 
